@@ -304,9 +304,88 @@
     color: #fff;
     border-color: var(--muted);
   }
-.copy-btn {
+  .sort-btn {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--accent);
+    background: #0f2942;
+    color: #7dd3fc;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .sort-btn:hover {
+    background: var(--accent);
+    color: #082f49;
+  }
+  @media (max-width: 720px) {
+    header {
+      position: static;
+      padding: 12px 14px;
+    }
+    h1 {
+      font-size: 1.05rem;
+    }
+    .subtitle {
+      font-size: 0.78rem;
+    }
+    .btn, .sort-btn {
+      padding: 5px 9px;
+      font-size: 0.76rem;
+    }
+    main {
+      padding: 12px 12px 100px;
+    }
+    table, thead, tbody, th, td, tr {
+      display: block;
+      width: 100%;
+    }
+    thead {
+      display: none;
+    }
+    table {
+      background: transparent;
+    }
+    tr {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+    }
+    td {
+      border: none;
+      padding: 0;
+    }
+    td.col-no {
+      display: none;
+    }
+    td.col-date {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    td:nth-child(3) {
+      font-size: 0.92rem;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    td.col-actions {
+      display: flex;
+      gap: 8px;
+      text-align: left;
+    }
+    .play-btn {
+      flex: 1;
+      text-align: center;
+      padding: 7px 10px;
+      margin-right: 0;
+    }
+    .copy-btn {
       padding: 7px 12px;
     }
+  }
 </style>
 </head>
 <body>
@@ -348,8 +427,9 @@
         <button class="btn" data-tag="記述式">記述式</button>
         <button class="btn" data-tag="リバイバル">リバイバル</button>
         <button class="btn" data-tag="代打・ゲスト">代打・ゲスト</button>
-        <button class="btn active" data-tag="沖縄・ROK">沖縄・ROK</button>
+        <button class="btn" data-tag="沖縄・ROK">沖縄・ROK</button>
       </div>
+      <button class="sort-btn" id="sortToggleBtn">並び順: 新しい順 ↓</button>
     </div>
     <div class="stats" id="statsText">表示件数: 1,240 件 / 全 1,240 件</div>
   </div>
@@ -373,6 +453,7 @@ let EPISODES = JSON.parse(document.getElementById('episodeDataScript').textConte
 let selectedYear = 'ALL';
 let selectedTag = null;
 let query = '';
+let sortOrder = 'desc';
 
 const tbody = document.getElementById('tableBody');
 const statsText = document.getElementById('statsText');
@@ -479,6 +560,10 @@ function render() {
     return true;
   });
 
+  if (sortOrder === 'asc') {
+    filtered.reverse();
+  }
+
   statsText.textContent = `表示件数: ${filtered.length.toLocaleString()} 件 / 全 ${EPISODES.length.toLocaleString()} 件`;
 
   tbody.innerHTML = filtered.map(ep => {
@@ -501,6 +586,8 @@ function downloadUpdatedHtml() {
   cloneDoc.querySelector('#tsvInput').value = '';
   cloneDoc.querySelector('#updateMsg').textContent = '';
   cloneDoc.querySelector('#updatePanel').classList.remove('open');
+  const clonedSortBtn = cloneDoc.querySelector('#sortToggleBtn');
+  if (clonedSortBtn) clonedSortBtn.textContent = '並び順: 新しい順 ↓';
   cloneDoc.querySelector('#episodeDataScript').textContent = JSON.stringify(EPISODES);
 
   const htmlStr = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
@@ -578,9 +665,15 @@ document.getElementById('tagFilters').addEventListener('click', e => {
   render();
 });
 
+document.getElementById('sortToggleBtn').addEventListener('click', (e) => {
+  sortOrder = sortOrder === 'desc' ? 'asc' : 'desc';
+  e.target.textContent = sortOrder === 'desc' ? '並び順: 新しい順 ↓' : '並び順: 古い順 ↑';
+  render();
+});
+
 buildYearButtons();
 render();
 </script>
 
 
-</body><deepl-input-controller translate="no" style="position: absolute !important; top: 0px !important; left: 0px !important; width: 100% !important; height: 0px !important; z-index: auto !important; isolation: auto !important; mix-blend-mode: normal !important; opacity: 1 !important; box-sizing: border-box !important; margin: 0px !important; padding: 0px !important; border: 0px !important; min-width: 0px !important; max-width: none !important; min-height: 0px !important; max-height: none !important; transform: none !important; translate: none !important; rotate: none !important; scale: none !important; perspective: none !important; zoom: 1 !important; filter: none !important; backdrop-filter: none !important; will-change: auto !important; contain: none !important; overflow: visible !important; clip-path: none !important; mask: none !important; content-visibility: visible !important; color: initial !important; font-family: system-ui, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot; !important; font-size: 16px !important; font-weight: initial !important; font-style: initial !important; font-variant: initial !important; font-stretch: initial !important; font-feature-settings: initial !important; font-variation-settings: initial !important; font-kerning: initial !important; font-size-adjust: initial !important; font-synthesis: initial !important; font-optical-sizing: initial !important; line-height: 1.5 !important; letter-spacing: initial !important; word-spacing: initial !important; text-transform: initial !important; text-indent: initial !important; text-align: initial !important; text-shadow: initial !important; text-decoration: initial !important; text-rendering: initial !important; text-underline-offset: initial !important; white-space: initial !important; word-break: initial !important; overflow-wrap: initial !important; hyphens: initial !important; writing-mode: initial !important; text-orientation: initial !important; -webkit-text-fill-color: initial !important; -webkit-text-stroke: initial !important; -webkit-font-smoothing: antialiased !important; cursor: initial !important; visibility: initial !important; quotes: initial !important; list-style: initial !important; tab-size: initial !important; caret-color: initial !important; float: none !important; box-shadow: none !important; outline-style: none !important;"></deepl-input-controller></html>
+</body></html>
